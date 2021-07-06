@@ -1,5 +1,5 @@
-# Draftsman Plan using closure
-Using closure is the most direct approach using Draftsman and actually this is the first approach Draftsman have when first introduced
+# Draftsman Plan using result builder
+Using result builder is the declarative approach Draftsman can offer.
 
 This page will cover 5 part and some of part have some sub part:
 * **[Basic](https://github.com/nayanda1/Draftsman/Draftsman-Plan-using-result-builder#basic)**
@@ -39,24 +39,24 @@ public protocol PlanDelegate: class {
 }
 ```
 
-* `planer(viewHaveNoSuperview:)` will be called if planner need superview but cannot find any. You could provide one, or just return nil to ignore those plan and produce error which can be catch at this delegate. The default is nil.
-* `planer(neededViewControllerFor:)` will be called if planner need parent `UIViewController` but cannot find any. You could provide one, or just return nil to ignore those plan and produce error which can be catch at this delegate. The default is get current view UIViewController if have any.
+* `planer(viewHaveNoSuperview:)` will be called if the planner needs superview but cannot find any. You could provide one, or just return nil to ignore those plan and produce error which can be caught at this delegate. The default is nil.
+* `planer(neededViewControllerFor:)` will be called if the planner needs parent `UIViewController` but cannot find any. You could provide one, or just return nil to ignore those plan and produce error which can be caught at this delegate. The default is to get the current view UIViewController if have any.
 * `planer(_:, errorWhenPlanning:)` will be called if any error occurs when planning.
 
 ### PlanningOption
 PlanningOption is enumeration which will determined how the plan will be implemented:
 * **append** will be ignore current active `NSLayoutConstraints` and append any `NSLayoutConstraints` planned.
-* **renew** will be update same current active `NSLayoutConstraints` which created by Draftsman if found and append the new one.
-* **startFresh** will be remove all current active `NSLayoutConstraints` which created by Draftsman and append any NSLayoutConstraints planned.
+* **renew** will update the same current active `NSLayoutConstraints` which created by Draftsman if found and append the new one.
+* **startFresh** will remove all current active `NSLayoutConstraints` created by Draftsman and append any NSLayoutConstraints planned.
 * **startClean** will be remove all current active `NSLayoutConstraints` and append any `NSLayoutConstraints` planned.
 
-if we sort all the option from the fastest to the slowest it could be like this:
+if we sort all the options from the fastest to the slowest it could be like this:
 * append
 * startClean
 * startFresh
 * renew
 
-but even if the `append` is the fastest, you better just use this if you want to plan once, otherwise you will have multiple duplicated constraints.
+but even if the `append` is the fastest, you better just use this if you want to plan once, otherwise, you will have multiple duplicated constraints.
 
 ***
 
@@ -70,12 +70,12 @@ parentView.applyPlan {
     otherView
 }
 ```
-At the above code, it using `planContent` method which will bypass `parentView` plan into its content plan. It actually will do the following instruction sequentially:
+The above code, it using the `planContent` method which will bypass the `parentView` plan into its content plan. It actually will do the following instruction sequentially:
 1. `parentView` insert `someView`
 2. `someView` insert `someChildView`
 3. `parentView` insert `otherView`
 
-So if the hierarchy is written in pseudo hierarchy style, it should be similar like this: 
+So if the hierarchy is written in pseudo hierarchy style, it should be similar to this: 
 ```
 parentView
 |____someView
@@ -84,11 +84,11 @@ parentView
 ```
 
 where `someView` and `otherView` are both inside `parentView`, and `someChildView` is inside `someView`
-the compatible type to be passed in fit method are:
+the compatible type to be passed in the result builder method are:
 * any descendant of `UIView`
 * any descendant of `UIViewController`
 
-If you pass `UIViewController`, it will be automatically added `UIViewController` view as child and put the `UIViewController` as child of its current `UIViewController`.
+If you pass `UIViewController`, it will be automatically added `UIViewController` view as a child and put the `UIViewController` as a child of its current `UIViewController`.
 You could `planContent` as much as you need, it will fit all the View just like how you write it.
 
 ***
@@ -137,7 +137,7 @@ and `other_anchor` common types are:
 * `NSLayoutXAxisAnchor`
 * `AnonymousRelation`
 
-the `AnonymousRelation` is enumeration which contains:
+the `AnonymousRelation` is an enumeration that contains:
 * **parent** which are where the same anchor of parent `UIView`
 * **safeArea** which are where the same anchor of parent safe area `UIView`
 * **myself** which are where the same anchor of current `UIView`
@@ -163,7 +163,7 @@ applyPlan {
 ```
 
 ### Related Anchor
-If your `AnonymousRelation` anchor is different than your anchor, you could use `RelatedAnchor<NSLayoutXAxisAnchor>`. Its actually the anchor extractor from `AnonymousRelation`.
+If your `AnonymousRelation` anchor is different than your anchor, you could use `RelatedAnchor<NSLayoutXAxisAnchor>`. It's actually the anchor extractor from `AnonymousRelation`.
 
 So lets say you want to make your view always on top of keyboard, just do this:
 
@@ -176,7 +176,7 @@ applyPlan {
 }
 ```
 
-so instead of call the previous anchor explicitly, you call them like that.
+so instead of calling the previous anchor explicitly, you call them like that.
 
 ### Positioning Shortcut
 There are some shortcut for Positioning. For center anchor:
@@ -303,7 +303,7 @@ and `LayoutDimension` is enumeration of dimension:
 * **height**
 * **width**
 
-multiplier is the value which will be multiplied dimension anchor. The constant will be added to the dimension.
+the multiplier is the value that will be multiplying dimension anchor. The constant will be added to the dimension.
 
 ### Dimensioning Shortcut
 There are some shortcut for Dimensioning which are:
@@ -334,4 +334,4 @@ let myViewConstraints: [NSLayoutConstraint] = applyPlan {
 }
 ```
 
-This constraints is already activated, so you could manually deactivate or activate again using `NSLayoutConstraint.activate` or `NSLayoutConstraint.deactivate` depends on your need. The return value is marked using `@discardableResult`, so its fine if you just ignore it if you don't want to use it.
+These constraints are already activated, so you could manually deactivate or activate again using `NSLayoutConstraint.activate` or `NSLayoutConstraint.deactivate` depends on your need. The return value is marked using `@discardableResult`, so it's fine if you just ignore it if you don't want to use it.
